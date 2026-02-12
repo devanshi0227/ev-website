@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Visualization - Lab Manual</title>
+    <style>
+        :root {
+            --primary-color: #5D9CEC;
+            /* Soft Blue */
+            --primary-dark: #4A89DC;
+            /* Darker Blue */
+            --secondary-color: #E4F1FE;
+            /* Very Light Blue */
+            --accent-color: #4FC1E9;
+            /* Aqua Blue */
+            --text-color: #4a4a4a;
+            /* Dark Grey */
+            --light-text: #666;
+            --bg-color: #F5F7FA;
+            /* Cool Grey/White */
+            --card-bg: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color), #8ab6d6);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .hero h2 {
+            font-size: 1.2rem;
+            font-weight: 300;
+            margin: 0;
+            opacity: 0.9;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        /* Course Info Card */
+        .course-card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 40px;
+            border-left: 5px solid var(--accent-color);
+            transform: translateY(-50px);
+            animation: fadeInUp 0.8s ease-out 0.4s backwards;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .course-item {
+            margin-bottom: 10px;
+        }
+
+        .course-item strong {
+            display: block;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* CTA Button */
+        .cta-container {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .btn-main {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 18px 40px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 126, 103, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(255, 126, 103, 0.6);
+            background-color: #ff6b52;
+        }
+
+        /* Theory Cards Section */
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--primary-color);
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+        }
+
+        .card p {
+            color: var(--light-text);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            background-color: #f0f8ff;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 500;
+            color: var(--text-color);
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+            font-size: 0.9rem;
+            background-color: white;
+            border-top: 1px solid #eee;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 126, 103, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 15px rgba(255, 126, 103, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 126, 103, 0);
+            }
+        }
+
+        /* Delay for cards */
+        .card:nth-child(1) {
+            animation-delay: 0.6s;
+        }
+
+        .card:nth-child(2) {
+            animation-delay: 0.8s;
+        }
+
+        .card:nth-child(3) {
+            animation-delay: 1.0s;
+        }
+
+        .card:nth-child(4) {
+            animation-delay: 1.2s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="hero">
+        <div style="max-width: 1000px; margin: 0 auto;">
+            <h1>Engineering Visualization</h1>
+            <h2>First Year - CVM University (GCET / ADIT / MBIT)</h2>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div class="course-card">
+            <div class="course-grid">
+                <div class="course-item">
+                    <strong>Subject</strong>
+                    <span>Engineering Visualization</span>
+                </div>
+                <div class="course-item">
+                    <strong>Course Code</strong>
+                    <span>102001218</span>
+                </div>
+                <div class="course-item">
+                    <strong>Branch</strong>
+                    <span>All Branches</span>
+                </div>
+                <div class="course-item">
+                    <strong>Effective From</strong>
+                    <span>14/07/2025</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="cta-container">
+            <a href="practical1.html" class="btn-main">Start Practical 1 &rarr;</a>
+            <p style="margin-top: 15px; color: #888; font-size: 0.9rem;">Interactive Geometric Constructions &
+                Animations</p>
+        </div>
+
+        <div style="margin-top: 60px;">
+            <h2 style="text-align: center; color: var(--primary-color); margin-bottom: 30px;">Core Concepts</h2>
+
+            <div class="theory-grid">
+                <!-- Card 1: Intro -->
+                <div class="card">
+                    <h3>What is Engineering Visualization?</h3>
+                    <p>Engineering visualization is the use of visual representation to communicate design intent and
+                        specifications. It bridges the gap between abstract concepts and physical reality.</p>
+                    <div class="highlight">Key: Visualization is the language of engineers.</div>
+                </div>
+
+                <!-- Card 2: Scales -->
+                <div class="card">
+                    <h3>Scales in Drawing</h3>
+                    <p>Scales represent objects at ratios relating to their actual size. Essential for drawing large
+                        machines or tiny components on standard paper.</p>
+                    <ul>
+                        <li><strong>Full Scale (1:1)</strong>: Actual size</li>
+                        <li><strong>Reducing Scale (1:X)</strong>: X times smaller</li>
+                        <li><strong>Enlarging Scale (X:1)</strong>: X times larger</li>
+                    </ul>
+                </div>
+
+                <!-- Card 3: Projections -->
+                <div class="card">
+                    <h3>Types of Projection</h3>
+                    <p>Projections transform 3D objects onto 2D planes.</p>
+                    <p><strong>Orthographic:</strong> Multiview (Front, Top, Side). Parallel projectors perpendicular to
+                        plane.</p>
+                    <p><strong>Isometric:</strong> Pictorial view where 3 axes are 120° apart. Projectors parallel but
+                        inclined to plane.</p>
+                </div>
+
+                <!-- Card 4: CAD -->
+                <div class="card">
+                    <h3>CAD vs Manual Drafting</h3>
+                    <p><strong>Manual:</strong> Develops fundamental understanding of geometry and discipline.</p>
+                    <p><strong>CAD (Computer-Aided Design):</strong> Offers precision, speed, easy modification, and 3D
+                        modeling capabilities.</p>
+                    <div class="highlight">Modern workflow: Sketch -> CAD Model -> Simulation</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        CVM University - Laboratory Manual System &copy; 2026
+    </footer>
+
+</body>
+
+</html>

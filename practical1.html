@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practical 1 - Engineering Visualization</title>
+    <style>
+        :root {
+            --primary-color: #5D9CEC;
+            /* Soft Blue */
+            --secondary-color: #E4F1FE;
+            /* Very Light Blue */
+            --accent-color: #4FC1E9;
+            /* Aqua Blue */
+            --text-color: #4a4a4a;
+            /* Dark Grey */
+            --bg-color: #F5F7FA;
+            /* Cool Grey/White */
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .sidebar-link {
+            display: block;
+            padding: 12px 25px;
+            color: var(--text-color);
+            text-decoration: none;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s, color 0.2s;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background-color: var(--secondary-color);
+            color: #333;
+            font-weight: 500;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .back-link {
+            padding: 15px;
+            text-align: center;
+            background-color: #f0f0f0;
+            color: #666;
+            text-decoration: none;
+            border-top: 1px solid #ddd;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-section {
+            margin-bottom: 20px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-section h1 {
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            font-size: 1.6rem;
+        }
+
+        .objectives {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 15px;
+            margin-top: 15px;
+        }
+
+        .objectives strong {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        .objectives ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #555;
+        }
+
+        /* Figure Section */
+        .figure-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            position: relative;
+            min-height: 500px;
+        }
+
+        .figure-title-bar {
+            padding: 15px 25px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .figure-title-bar h3 {
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .view-toggle-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: none;
+            /* Hidden by default */
+        }
+
+        .content-area {
+            flex-grow: 1;
+            position: relative;
+            background-color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            /* Changed from center to allow top alignment */
+            overflow-y: auto;
+            /* Changed from hidden to auto */
+            padding: 20px;
+        }
+
+        /* Static Image View */
+        .static-view {
+            text-align: center;
+            width: 100%;
+            min-height: 100%;
+            /* Changed from height to min-height */
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            /* Changed from center to flex-start */
+            align-items: center;
+            padding-top: 10px;
+            /* Added padding */
+        }
+
+        .placeholder-image {
+            max-width: 80%;
+            max-height: 300px;
+            border: 2px dashed #ddd;
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #aaa;
+            font-style: italic;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .start-tutorial-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .start-tutorial-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Canvas View */
+        .canvas-view {
+            display: none;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            cursor: crosshair;
+        }
+
+        canvas {
+            display: block;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+        }
+
+        .controls-area {
+            padding: 15px 25px;
+            background-color: #f9f9f9;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            display: none;
+            /* Hidden until tutorial starts */
+        }
+
+        .step-info {
+            flex-grow: 1;
+            margin-right: 20px;
+        }
+
+        .step-description {
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-control {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        .progress-indicator {
+            background-color: #eee;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #666;
+            margin-right: 15px;
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .data-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                overflow: auto;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 200px;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>Practical Exercises</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a class="sidebar-link active" data-figure="figure1">Figure 1: Perpendicular Line</a></li>
+            <li><a class="sidebar-link" data-figure="figure2">Figure 2: Bisecting Angle</a></li>
+            <li><a class="sidebar-link" data-figure="figure3">Figure 3: Divide Circle</a></li>
+            <li><a class="sidebar-link" data-figure="figure4">Figure 4: Tangent to Circle</a></li>
+            <li><a class="sidebar-link" data-figure="figure5">Figure 5: Divide Line</a></li>
+            <li><a class="sidebar-link" data-figure="figure6">Figure 6: Dimensioning</a></li>
+            <li><a class="sidebar-link" data-figure="figure7">Figure 7: Polygon</a></li>
+            <li><a class="sidebar-link" data-figure="figure8">Figure 8: Types of Lines</a></li>
+            <li><a class="sidebar-link" data-figure="figure9">Figure 9: Application</a></li>
+            <li><a class="sidebar-link" data-figure="table1">Table 1: Unit Conversion</a></li>
+        </ul>
+        <a href="index.html" class="back-link">← Back to Course</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header-section">
+            <h1>Practical No. 01 — Introduction to Engineering Visualization</h1>
+            <p style="margin: 5px 0 10px 0;"><strong>Aim:</strong> Introduction to Engineering Visualization: Practice
+                with Drawing Instruments and CAD Software.</p>
+            <div class="objectives">
+                <strong>Objectives:</strong>
+                <ul>
+                    <li>Application of Engineering Visualization and Geometric Construction</li>
+                    <li>Use of elements of 2D drawing in drafting software</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="figure-container">
+            <div class="figure-title-bar">
+                <h3 id="figure-title">Figure 1</h3>
+                <!-- Optional toggle button could go here -->
+            </div>
+
+            <div class="content-area">
+                <!-- Static View -->
+                <div id="static-view" class="static-view">
+                    <div class="placeholder-image" style="width: 400px; height: 300px;">
+                        <!-- Placeholder for actual image -->
+                        <span id="placeholder-text">Image of Figure 1</span>
+                    </div>
+                    <p id="static-description" style="max-width: 600px; margin-bottom: 20px; color: #555;">
+                        Construction of a perpendicular line to a given line AB from a point P on it.
+                    </p>
+                    <button id="startTutorialBtn" class="start-tutorial-btn">Show Steps / Tutorial</button>
+                </div>
+
+                <!-- Canvas View -->
+                <div id="canvas-view" class="canvas-view">
+                    <canvas id="drawingCanvas" width="800" height="500"></canvas>
+                </div>
+            </div>
+
+            <!-- Canvas Controls -->
+            <div id="controls-area" class="controls-area">
+                <div class="step-info">
+                    <div id="step-description" class="step-description">Click 'Next Step' to start...</div>
+                </div>
+
+                <div class="control-buttons">
+                    <span id="step-indicator" class="progress-indicator">0 / 0</span>
+                    <button id="resetBtn" class="btn-control btn-secondary">Reset</button>
+                    <button id="prevBtn" class="btn-control btn-secondary" disabled>Previous</button>
+                    <button id="nextBtn" class="btn-control btn-primary">Next Step</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Consolidated JavaScript -->
+    <script>
+        /**
+         * Utility functions
+         */
+        class DrawingUtil {
+            static lerp(start, end, t) {
+                return start + (end - start) * t;
+            }
+
+            static lerpPoint(p1, p2, t) {
+                return {
+                    x: this.lerp(p1.x, p2.x, t),
+                    y: this.lerp(p1.y, p2.y, t)
+                };
+            }
+
+            static dist(p1, p2) {
+                return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+            }
+
+            static angle(p1, p2) {
+                return Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            }
+        }
+
+        /**
+         * Canvas Renderer
+         */
+        class CanvasRenderer {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.width = this.canvas.width;
+                this.height = this.canvas.height;
+                this.animationId = null;
+                this.currentStepIndex = -1;
+                this.steps = [];
+                this.animationProgress = 1; // 0 to 1
+                this.isAnimating = false;
+                this.gridSize = 20;
+            }
+
+            setSteps(steps) {
+                this.steps = steps;
+                this.currentStepIndex = -1;
+                this.resetCanvas();
+            }
+
+            resetCanvas() {
+                this.ctx.clearRect(0, 0, this.width, this.height);
+                this.drawGrid();
+            }
+
+            drawGrid() {
+                this.ctx.save();
+                this.ctx.strokeStyle = '#e0e0e0';
+                this.ctx.lineWidth = 0.5;
+
+                for (let x = 0; x <= this.width; x += this.gridSize) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, 0);
+                    this.ctx.lineTo(x, this.height);
+                    this.ctx.stroke();
+                }
+
+                for (let y = 0; y <= this.height; y += this.gridSize) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, y);
+                    this.ctx.lineTo(this.width, y);
+                    this.ctx.stroke();
+                }
+                this.ctx.restore();
+            }
+
+            draw() {
+                this.resetCanvas();
+                for (let i = 0; i <= this.currentStepIndex; i++) {
+                    const step = this.steps[i];
+                    const progress = (i === this.currentStepIndex && this.isAnimating) ? this.animationProgress : 1;
+                    this.drawStep(step, progress);
+                }
+
+                if (this.isAnimating) {
+                    if (this.animationProgress < 1) {
+                        this.animationProgress += 0.02;
+                        this.animationId = requestAnimationFrame(() => this.draw());
+                    } else {
+                        this.isAnimating = false;
+                        this.animationProgress = 1;
+                        this.draw();
+                    }
+                }
+            }
+
+            drawStep(step, progress) {
+                this.ctx.save();
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+
+                const color = step.color || '#4a4a4a';
+                this.ctx.strokeStyle = color;
+                this.ctx.fillStyle = color;
+                this.ctx.lineWidth = step.lineWidth || 2;
+
+                if (step.lineDash) {
+                    this.ctx.setLineDash(step.lineDash);
+                } else {
+                    this.ctx.setLineDash([]);
+                }
+
+                if (step.type === 'line') {
+                    const currentEnd = DrawingUtil.lerpPoint(step.from, step.to, progress);
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(step.from.x, step.from.y);
+                    this.ctx.lineTo(currentEnd.x, currentEnd.y);
+                    this.ctx.stroke();
+
+                    if (step.showPoints) {
+                        this.drawPoint(step.from, step.fromLabel);
+                        if (progress >= 1) this.drawPoint(step.to, step.toLabel);
+                    }
+                } else if (step.type === 'arc') {
+                    const totalAngle = step.endAngle - step.startAngle;
+                    const currentEndAngle = step.startAngle + totalAngle * progress;
+
+                    this.ctx.beginPath();
+                    this.ctx.arc(step.center.x, step.center.y, step.radius, step.startAngle, currentEndAngle);
+                    this.ctx.stroke();
+                } else if (step.type === 'text') {
+                    if (progress >= 1) {
+                        this.ctx.font = step.font || '16px Arial';
+                        this.ctx.fillText(step.text, step.x, step.y);
+                    }
+                }
+
+                this.ctx.setLineDash([]);
+                this.ctx.restore();
+            }
+
+            drawPoint(p, label) {
+                this.ctx.save();
+                this.ctx.fillStyle = '#ff7e67';
+                this.ctx.beginPath();
+                this.ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                this.ctx.fill();
+
+                if (label) {
+                    this.ctx.fillStyle = '#4a4a4a';
+                    this.ctx.font = '14px Arial';
+                    this.ctx.fillText(label, p.x + 5, p.y - 5);
+                }
+                this.ctx.restore();
+            }
+
+            nextStep() {
+                if (this.currentStepIndex < this.steps.length - 1) {
+                    this.currentStepIndex++;
+                    this.animationProgress = 0;
+                    this.isAnimating = true;
+                    this.draw();
+                    return true;
+                }
+                return false;
+            }
+
+            prevStep() {
+                if (this.currentStepIndex >= 0) {
+                    this.currentStepIndex--;
+                    this.isAnimating = false;
+                    this.draw();
+                    return true;
+                }
+                return false;
+            }
+
+            reset() {
+                this.currentStepIndex = -1;
+                this.isAnimating = false;
+                this.draw();
+            }
+        }
+
+        /**
+         * Figure Data
+         */
+        const FIGURES_DATA = {
+            'figure1': {
+                title: "Figure 1: Perpendicular Line to Line AB from Point P",
+                description: "Construction of a perpendicular line to a given line AB from a point P on it.",
+                hasTutorial: true,
+                steps: [
+                    { type: 'line', from: { x: 150, y: 300 }, to: { x: 650, y: 300 }, text: "AB", showPoints: true, fromLabel: "A", toLabel: "B", description: "Draw a straight horizontal line AB." },
+                    { type: 'text', x: 400, y: 320, text: "P", showPoints: false, description: "Mark a point P on the line AB." },
+                    { type: 'arc', center: { x: 400, y: 300 }, radius: 2, startAngle: 0, endAngle: Math.PI * 2, color: 'red', description: "Point P" },
+                    { type: 'arc', center: { x: 400, y: 300 }, radius: 60, startAngle: Math.PI, endAngle: 0, color: '#6a8caf', description: "With P as center, draw a semicircle cutting AB at C and D." },
+                    { type: 'text', x: 330, y: 320, text: "C", description: "Intersection point C." },
+                    { type: 'text', x: 470, y: 320, text: "D", description: "Intersection point D." },
+                    { type: 'arc', center: { x: 340, y: 300 }, radius: 80, startAngle: -1.5, endAngle: -0.5, color: '#ff7e67', lineDash: [5, 5], description: "With C as center and radius > CP, draw an arc above AB." },
+                    { type: 'arc', center: { x: 460, y: 300 }, radius: 80, startAngle: -2.7, endAngle: -1.7, color: '#ff7e67', lineDash: [5, 5], description: "With D as center and same radius, draw an arc intersecting the previous arc at Q." },
+                    { type: 'text', x: 410, y: 210, text: "Q", description: "Intersection point Q." },
+                    { type: 'line', from: { x: 400, y: 300 }, to: { x: 400, y: 200 }, color: '#333', lineWidth: 3, description: "Join PQ. This is the required perpendicular." }
+                ]
+            },
+            'figure2': {
+                title: "Figure 2: Constructing an Angle of 60°",
+                description: "Method to construct a 60 degree angle without a protractor.",
+                hasTutorial: true,
+                steps: [
+                    { type: 'line', from: { x: 200, y: 350 }, to: { x: 500, y: 350 }, text: "AB", showPoints: true, fromLabel: "A", toLabel: "B", description: "Draw a ray AB." },
+                    { type: 'arc', center: { x: 200, y: 350 }, radius: 100, startAngle: -1.0, endAngle: 0.5, color: '#6a8caf', description: "With A as center and any convenient radius, draw an arc cutting AB at C." },
+                    { type: 'text', x: 310, y: 370, text: "C", description: "Intersection point C." },
+                    { type: 'arc', center: { x: 300, y: 350 }, radius: 100, startAngle: -2.5, endAngle: -1.5, color: '#ff7e67', lineDash: [5, 5], description: "With C as center and same radius, draw an arc cutting the previous arc at D." },
+                    { type: 'text', x: 240, y: 250, text: "D", description: "Intersection point D." },
+                    { type: 'line', from: { x: 200, y: 350 }, to: { x: 250, y: 263.4 }, color: '#333', lineWidth: 3, description: "Join AD and extend. Angle DAB is 60°." }
+                ]
+            },
+            'figure3': {
+                title: "Figure 3: Dividing a Circle into 6 Equal Parts",
+                description: "Method to divide a circle into 6 equal sectors.",
+                hasTutorial: true,
+                steps: [
+                    { type: 'arc', center: { x: 400, y: 250 }, radius: 100, startAngle: 0, endAngle: Math.PI * 2, color: '#333', description: "Draw a circle with center O and radius R." },
+                    { type: 'text', x: 395, y: 255, text: "O", description: "Center O." },
+                    { type: 'line', from: { x: 400, y: 250 }, to: { x: 500, y: 250 }, description: "Mark a starting point A on the circumference." },
+                    { type: 'text', x: 510, y: 255, text: "A", description: "Point A." },
+                    { type: 'arc', center: { x: 500, y: 250 }, radius: 100, startAngle: Math.PI - 0.5, endAngle: Math.PI + 0.5, color: '#ff7e67', lineDash: [5, 5], description: "With A as center and radius R, cut the circle at B." },
+                    { type: 'text', x: 450, y: 160, text: "B", description: "Point B." },
+                    { type: 'arc', center: { x: 450, y: 163.4 }, radius: 100, startAngle: Math.PI / 2, endAngle: 3 * Math.PI / 2, color: '#ff7e67', lineDash: [5, 5], description: "With B as center and radius R, cut at C." },
+                    { type: 'text', x: 350, y: 160, text: "C", description: "Point C." },
+                    { type: 'arc', center: { x: 350, y: 163.4 }, radius: 100, color: '#ff7e67', lineDash: [5, 5], startAngle: Math.PI / 2, endAngle: 3 * Math.PI / 2, description: "Repeat to find D, E, F." },
+                    { type: 'text', x: 300, y: 255, text: "D", description: "Point D." },
+                    { type: 'text', x: 350, y: 345, text: "E", description: "Point E." },
+                    { type: 'text', x: 450, y: 345, text: "F", description: "Point F." },
+                    { type: 'line', from: { x: 400, y: 250 }, to: { x: 450, y: 163.4 }, color: '#333', lineWidth: 1, description: "Join points to center." },
+                    { type: 'line', from: { x: 400, y: 250 }, to: { x: 350, y: 163.4 }, color: '#333', lineWidth: 1, description: "Join points to center." },
+                    { type: 'line', from: { x: 400, y: 250 }, to: { x: 300, y: 250 }, color: '#333', lineWidth: 1, description: "Join points to center." },
+                    { type: 'line', from: { x: 400, y: 250 }, to: { x: 350, y: 336.6 }, color: '#333', lineWidth: 1, description: "Join points to center." },
+                    { type: 'line', from: { x: 400, y: 250 }, to: { x: 450, y: 336.6 }, color: '#333', lineWidth: 1, description: "Join points to center." },
+                ]
+            },
+            'figure4': {
+                title: "Figure 4: Tangent to a Circle",
+                description: "Construct a tangent to a circle from a point P outside it.",
+                hasTutorial: true,
+                steps: [
+                    { type: 'arc', center: { x: 300, y: 250 }, radius: 80, startAngle: 0, endAngle: Math.PI * 2, color: '#333', description: "Draw the given circle with center O." },
+                    { type: 'text', x: 290, y: 255, text: "O", description: "Center O." },
+                    { type: 'text', x: 500, y: 255, text: "P", description: "Mark point P outside." },
+                    { type: 'line', from: { x: 300, y: 250 }, to: { x: 500, y: 250 }, description: "Join OP." },
+                    { type: 'line', from: { x: 400, y: 240 }, to: { x: 400, y: 260 }, color: 'red', description: "Bisect OP at M." },
+                    { type: 'text', x: 400, y: 270, text: "M", description: "Midpoint M." },
+                    { type: 'arc', center: { x: 400, y: 250 }, radius: 100, startAngle: 0, endAngle: Math.PI * 2, color: '#6a8caf', lineDash: [5, 5], description: "With M as center and MO as radius, draw a circle cutting given circle at T1 and T2." },
+                    { type: 'text', x: 340, y: 180, text: "T1", description: "Tangent point T1." },
+                    { type: 'text', x: 340, y: 320, text: "T2", description: "Tangent point T2." },
+                    { type: 'line', from: { x: 500, y: 250 }, to: { x: 325, y: 175 }, lineWidth: 2, color: '#333', description: "Join PT1. This is the required tangent." },
+                    { type: 'line', from: { x: 500, y: 250 }, to: { x: 325, y: 325 }, lineWidth: 2, color: '#333', description: "Join PT2. This is the second tangent." }
+                ]
+            },
+            'figure5': {
+                title: "Figure 5: Dividing a Line into Equal Parts",
+                description: "Divide a line AB into 5 equal parts.",
+                hasTutorial: true,
+                steps: [
+                    { type: 'line', from: { x: 200, y: 200 }, to: { x: 500, y: 200 }, showPoints: true, fromLabel: "A", toLabel: "B", description: "Draw line AB." },
+                    { type: 'line', from: { x: 200, y: 200 }, to: { x: 450, y: 400 }, color: '#6a8caf', description: "Draw a line AC at any acute angle to AB." },
+                    { type: 'arc', center: { x: 200, y: 200 }, radius: 40, startAngle: 0, endAngle: 1, color: '#ff7e67', lineDash: [2, 2], description: "Mark 5 equal divisions on AC: 1, 2, 3, 4, 5." },
+                    { type: 'text', x: 230, y: 235, text: "1" },
+                    { type: 'text', x: 260, y: 270, text: "2" },
+                    { type: 'text', x: 290, y: 305, text: "3" },
+                    { type: 'text', x: 320, y: 340, text: "4" },
+                    { type: 'text', x: 350, y: 375, text: "5" },
+                    { type: 'line', from: { x: 350, y: 360 }, to: { x: 500, y: 200 }, lineDash: [5, 5], description: "Join 5 to B." },
+                    { type: 'line', from: { x: 320, y: 328 }, to: { x: 440, y: 200 }, lineDash: [2, 2], description: "Draw lines parallel to 5B from 4, 3, 2, 1." },
+                    { type: 'line', from: { x: 290, y: 296 }, to: { x: 380, y: 200 }, lineDash: [2, 2] },
+                    { type: 'line', from: { x: 260, y: 264 }, to: { x: 320, y: 200 }, lineDash: [2, 2] },
+                    { type: 'line', from: { x: 230, y: 232 }, to: { x: 260, y: 200 }, lineDash: [2, 2], description: "The points on AB divide it into 5 equal parts." }
+                ]
+            },
+            'figure6': {
+                title: "Figure 6: Engineering Drawing Dimensioning Methods",
+                description: "Overview of Aligned System, Unidirectional System, Chain Dimensioning, and Parallel Dimensioning.",
+                type: 'static',
+                imagePaths: ['assets/figure6-1.png', 'assets/figure6-2.png']
+            },
+            'figure7': {
+                title: "Figure 7: Construction method of Polygon (General Method)",
+                description: "Construct a regular Pentagon, Hexagon, Heptagon, and Octagon using the General Method (4-5-6 Method).",
+                hasTutorial: true,
+                imagePath: 'assets/figure7.png',
+                steps: [
+                    // Setup: Base AB is (350, 400) to (450, 400). Length=100.
+                    // Bisector at x=400.
+                    { type: 'line', from: { x: 350, y: 400 }, to: { x: 450, y: 400 }, text: "AB", showPoints: true, fromLabel: "A", toLabel: "B", description: "Draw line AB (Length = unit)." },
+                    { type: 'line', from: { x: 400, y: 450 }, to: { x: 400, y: 50 }, color: '#e0e0e0', lineDash: [5, 5], description: "Draw the perpendicular bisector of AB." },
+                    { type: 'line', from: { x: 450, y: 400 }, to: { x: 450, y: 300 }, description: "At B, draw perpendicular BP = AB." },
+                    { type: 'text', x: 455, y: 300, text: "P", description: "Point P." },
+                    { type: 'line', from: { x: 350, y: 400 }, to: { x: 450, y: 300 }, description: "Join A to P." },
+
+                    // Point 4: Intersection of AP (y = -x + 750) and x=400. y = 350.
+                    { type: 'text', x: 380, y: 350, text: "4", description: "Line AP cuts bisector at point 4." },
+
+                    // Point 6: Intersection of Arc AP (Center B, Radius 100) and x=400. y = 400 - 86.6 = 313.4.
+                    { type: 'arc', center: { x: 450, y: 400 }, radius: 100, startAngle: Math.PI, endAngle: 1.5 * Math.PI, color: '#6a8caf', lineDash: [5, 5], description: "arc with radius AB center B" },
+                    { type: 'text', x: 410, y: 313, text: "6", description: "Arc cuts bisector at point 6." },
+
+                    // Point 5: Midpoint of 4(350) and 6(313.4) = 331.7.
+                    { type: 'line', from: { x: 400, y: 350 }, to: { x: 400, y: 313.4 }, color: 'red', lineWidth: 3, description: "Bisect 4-6 to find 5." },
+                    { type: 'text', x: 415, y: 332, text: "5", description: "Point 5 (Center for Pentagon)." },
+
+                    // Point 5: Midpoint of 4(350) and 6(313.4) = 331.7.
+                    { type: 'line', from: { x: 400, y: 350 }, to: { x: 400, y: 313.4 }, color: 'red', lineWidth: 3, description: "Bisect 4-6 to find 5." },
+                    { type: 'text', x: 415, y: 332, text: "5", description: "Point 5 (Center for Pentagon)." },
+
+                    // Hexagon Center 6
+                    { type: 'text', x: 415, y: 310, text: "6", description: "Point 6 (Center for Hexagon)." },
+
+                    // Points 7 and 8
+                    { type: 'line', from: { x: 400, y: 313.4 }, to: { x: 400, y: 270 }, color: '#333', lineDash: [2, 2], description: "Step distances 5-6 upwards to find 7, 8..." },
+                    { type: 'text', x: 415, y: 295, text: "7", description: "Point 7." },
+                    { type: 'text', x: 415, y: 277, text: "8", description: "Point 8." }
+
+                    // Note: Actual Polygon steps will be generated dynamically below to ensure accuracy.
+                ]
+            },
+            'figure8': {
+                title: "Figure 8: Types of Lines",
+                description: "Standard line types used in engineering drawing.",
+                type: 'static',
+                imagePath: 'assets/figure8.png'
+            },
+            'figure9': {
+                title: "Figure 9: Application of Types of Lines",
+                description: "Example showing different line types applied in a drawing.",
+                type: 'static',
+                imagePath: 'assets/figure9.png'
+            },
+            'table1': {
+                title: "Table 1: Unit Conversion",
+                description: "Standard unit conversions for metric and british measurements.",
+                type: 'html-table'
+            }
+        };
+
+        /**
+         * Main Application Logic
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvasRenderer = new CanvasRenderer('drawingCanvas');
+            let currentFigureId = 'figure1';
+
+            // DOM Elements
+            const titleElement = document.getElementById('figure-title');
+            const descriptionIndicator = document.getElementById('step-description');
+            const staticDescription = document.getElementById('static-description');
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const startTutorialBtn = document.getElementById('startTutorialBtn');
+
+            const sidebarLinks = document.querySelectorAll('.sidebar-link');
+            const stepIndicator = document.getElementById('step-indicator');
+            const placeholderText = document.getElementById('placeholder-text');
+
+            const staticView = document.getElementById('static-view');
+            const canvasView = document.getElementById('canvas-view');
+            const controlsArea = document.getElementById('controls-area');
+
+            // Initialize with Figure 1
+
+            // --- DYNAMIC POLYGON GENERATOR FOR FIGURE 7 ---
+            const generatePolygonSteps = (center, sides, color, name) => {
+                const A = { x: 350, y: 400 };
+                const radius = Math.sqrt(Math.pow(center.x - A.x, 2) + Math.pow(center.y - A.y, 2));
+                const startAngle = Math.atan2(A.y - center.y, A.x - center.x);
+                const angleStep = (2 * Math.PI) / sides;
+
+                const points = [];
+                for (let i = 0; i <= sides; i++) {
+                    const theta = startAngle + i * angleStep;
+                    points.push({
+                        x: center.x + radius * Math.cos(theta),
+                        y: center.y + radius * Math.sin(theta)
+                    });
+                }
+
+                const steps = [];
+                // Circle
+                steps.push({
+                    type: 'arc',
+                    center: center,
+                    radius: radius,
+                    startAngle: 0,
+                    endAngle: Math.PI * 2,
+                    color: color,
+                    description: `Circle with Center ${sides} (Radius ${sides}-A).`
+                });
+
+                // Sides
+                for (let i = 0; i < sides; i++) {
+                    const p1 = points[i];
+                    const p2 = points[i + 1];
+                    steps.push({
+                        type: 'line',
+                        from: { x: Number(p1.x.toFixed(1)), y: Number(p1.y.toFixed(1)) },
+                        to: { x: Number(p2.x.toFixed(1)), y: Number(p2.y.toFixed(1)) },
+                        lineWidth: 3,
+                        color: color,
+                        description: i === sides - 1 ? `${name} Complete` : `Side ${i + 1}`
+                    });
+                }
+                return steps;
+            };
+
+            // Generate Steps for Figure 7
+            if (FIGURES_DATA['figure7']) {
+                const C5 = { x: 400, y: 331.7 };
+                const C6 = { x: 400, y: 313.4 };
+                const C7 = { x: 400, y: 295.1 };
+                const C8 = { x: 400, y: 276.8 };
+
+                const pentagonSteps = generatePolygonSteps(C5, 5, '#ff7e67', "Pentagon");
+                const hexagonSteps = generatePolygonSteps(C6, 6, '#4CAF50', "Hexagon");
+                const heptagonSteps = generatePolygonSteps(C7, 7, '#9C27B0', "Heptagon");
+                const octagonSteps = generatePolygonSteps(C8, 8, '#FF5722', "Octagon");
+
+                FIGURES_DATA['figure7'].steps.push(...pentagonSteps, ...hexagonSteps, ...heptagonSteps, ...octagonSteps);
+            }
+            // ----------------------------------------------
+
+            loadFigure('figure1');
+
+            // Sidebar Navigation
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const figureId = link.getAttribute('data-figure');
+
+                    sidebarLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+
+                    loadFigure(figureId);
+                });
+            });
+
+            // Tutorial Flow
+            startTutorialBtn.addEventListener('click', () => {
+                showCanvasView();
+                canvasRenderer.reset();
+                updateAnimationUI();
+            });
+
+            // Control Buttons
+            nextBtn.addEventListener('click', () => {
+                const figureData = FIGURES_DATA[currentFigureId];
+                if (canvasRenderer.currentStepIndex < figureData.steps.length - 1) {
+                    canvasRenderer.nextStep();
+                    updateAnimationUI();
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (canvasRenderer.currentStepIndex >= 0) {
+                    canvasRenderer.prevStep();
+                    updateAnimationUI();
+                }
+            });
+
+            resetBtn.addEventListener('click', () => {
+                canvasRenderer.reset();
+                updateAnimationUI();
+            });
+
+            function loadFigure(figureId) {
+                currentFigureId = figureId;
+                const figureData = FIGURES_DATA[figureId];
+
+                if (!figureData) return;
+
+                // Update Title
+                titleElement.textContent = figureData.title;
+                staticDescription.textContent = figureData.description;
+
+                // Load steps into renderer
+                canvasRenderer.setSteps(figureData.steps || []);
+
+                // Show Static View first
+                showStaticView(figureData);
+            }
+
+            function showStaticView(figureData) {
+                staticView.style.display = 'flex';
+                canvasView.style.display = 'none';
+                controlsArea.style.display = 'none';
+
+                // Handle different content types
+                if (figureData.type === 'html-table') {
+                    // Render Table
+                    staticView.innerHTML = `
+                        <div style="width: 100%; overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th colspan="2">Metric Measurements</th><th colspan="2">British Measurement</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>1 micron (μ)</td><td>10⁻⁶ m</td><td>1 inch</td><td>2.54 cm</td></tr>
+                                    <tr><td>1 millimeter (mm)</td><td>10⁻³ m</td><td>1 foot</td><td>12 inches</td></tr>
+                                    <tr><td>1 centimeter (cm)</td><td>10 mm</td><td>1 yard</td><td>3 feet</td></tr>
+                                    <tr><td>1 decimeter (dm)</td><td>10 cm</td><td>1 furlong</td><td>220 yards</td></tr>
+                                    <tr><td>1 decameter(dam)</td><td>10 m</td><td>1 mile</td><td>8 furlong</td></tr>
+                                    <tr><td>1 hectometer (hm)</td><td>100 m</td><td></td><td></td></tr>
+                                    <tr><td>1 kilometer (km)</td><td>1000 m</td><td></td><td></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    // Standard Image + Description view
+                    const isTutorialAvailable = figureData.hasTutorial;
+                    const btnDisplay = isTutorialAvailable ? 'inline-block' : 'none';
+
+                    let imagesHtml = '';
+                    if (figureData.imagePaths && figureData.imagePaths.length > 0) {
+                        // Render multiple images (e.g., Figure 6)
+                        imagesHtml = figureData.imagePaths.map(path => {
+                            return `<div class="placeholder-image" style="width: 100%; height: auto; border: none; background: transparent; margin-bottom: 20px; display: flex; justify-content: center;">
+                                <img src="${path}" alt="${figureData.title}" 
+                                     style="max-width: 100%; max-height: 400px; display: block; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" 
+                                     onerror="this.onerror=null; this.parentElement.style.display='none';">
+                            </div>`;
+                        }).join('');
+                    } else {
+                        // Single Image Logic (Priority: User PNG -> System SVG)
+                        // Note: Default SVG fallback logic handles title formatting
+                        const baseName = figureData.title.split(':')[0].toLowerCase().replace(' ', '');
+                        const pngSrc = figureData.imagePath || `assets/${baseName}.png`;
+                        const svgSrc = `assets/${baseName}.svg`;
+
+                        imagesHtml = `<div class="placeholder-image" style="width: auto; height: auto; border: none; background: transparent; display: flex; justify-content: center;">
+                            <img src="${pngSrc}" alt="${figureData.title}" 
+                                 style="max-width: 100%; max-height: 400px; display: block;" 
+                                 onerror="this.onerror=null; this.src='${svgSrc}';">
+                        </div>`;
+                    }
+
+                    staticView.innerHTML = `
+                        <div style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                            ${imagesHtml}
+                            <p style="max-width: 600px; margin: 20px 0; color: #555;">${figureData.description}</p>
+                            <button id="startTutorialBtnInternal" class="start-tutorial-btn" style="display: ${btnDisplay}">Show Steps / Tutorial</button>
+                        </div>
+                    `;
+
+                    // Re-bind the internal button if it exists
+                    setTimeout(() => {
+                        const internalBtn = document.getElementById('startTutorialBtnInternal');
+                        if (internalBtn) {
+                            internalBtn.addEventListener('click', () => {
+                                showCanvasView();
+                                canvasRenderer.reset();
+                                updateAnimationUI();
+                            });
+                        }
+                    }, 0);
+                }
+            }
+
+            function showCanvasView() {
+                staticView.style.display = 'none';
+                canvasView.style.display = 'flex';
+                controlsArea.style.display = 'flex';
+            }
+
+            function updateAnimationUI() {
+                const figureData = FIGURES_DATA[currentFigureId];
+                const stepIndex = canvasRenderer.currentStepIndex;
+
+                // Update Description
+                if (stepIndex === -1) {
+                    descriptionIndicator.textContent = "Click 'Next Step' to start construction.";
+                } else {
+                    const currentStep = figureData.steps[stepIndex];
+                    descriptionIndicator.textContent = `Step ${stepIndex + 1}: ${currentStep.description || ''}`;
+                }
+
+                // Update Buttons State
+                prevBtn.disabled = stepIndex === -1;
+                nextBtn.disabled = stepIndex === figureData.steps.length - 1;
+
+                // Update Progress Indicator
+                stepIndicator.textContent = `${stepIndex + 1} / ${figureData.steps.length}`;
+            }
+        });
+    </script>
+
+</body>
+
+</html>
