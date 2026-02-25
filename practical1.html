@@ -333,17 +333,84 @@
         @media (max-width: 768px) {
             body {
                 flex-direction: column;
-                overflow: auto;
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
             }
 
             .sidebar {
                 width: 100%;
                 height: auto;
-                max-height: 200px;
+                max-height: none;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                overflow-x: auto;
+                flex-direction: row;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .sidebar-link {
+                padding: 10px 20px;
+                border-bottom: none;
+                border-right: 1px solid #f0f0f0;
+            }
+
+            .sidebar-link:hover,
+            .sidebar-link.active {
+                border-left: none;
+                border-bottom: 3px solid var(--accent-color);
             }
 
             .main-content {
                 padding: 15px;
+                overflow-y: visible;
+            }
+
+            .figure-container {
+                min-height: 400px;
+            }
+
+            .canvas-view {
+                min-height: 300px;
+            }
+
+            canvas {
+                width: 100% !important;
+                height: auto !important;
+                max-width: 800px;
+            }
+
+            .controls-area {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .step-info {
+                margin-right: 0;
+                text-align: center;
+            }
+
+            .control-buttons {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-section h1 {
+                font-size: 1.3rem;
+            }
+
+            .btn-control {
+                padding: 8px 15px;
+                font-size: 0.9rem;
             }
         }
     </style>
@@ -468,6 +535,18 @@
                 this.animationProgress = 1; // 0 to 1
                 this.isAnimating = false;
                 this.gridSize = 20;
+
+                // Handle Resize
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+            }
+
+            resize() {
+                // If the canvas style is changed by CSS (width: 100%), 
+                // we don't necessarily want to change the internal resolution (width=800)
+                // because the drawing coordinates depend on it.
+                // We just need to ensure it redraws correctly if needed.
+                this.draw();
             }
 
             setSteps(steps) {
